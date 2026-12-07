@@ -54,8 +54,14 @@ export const COUNTRIES_AFRICA = [
 ];
 
 export const COUNTRIES_DIASPORA = [
-    "France", "Belgique", "Suisse", "Canada", "États-Unis", "Royaume-Uni",
-    "Allemagne", "Autre pays",
+    "France", "Belgique", "Suisse", "Luxembourg", "Canada", "États-Unis",
+    "Royaume-Uni", "Allemagne", "Italie", "Espagne", "Pays-Bas", "Autre pays",
+];
+
+export const COUNTRIES_ORIGIN = [
+    ...COUNTRIES_AFRICA,
+    "Antilles / Haïti",
+    "Autre pays",
 ];
 
 export const CONFESSION: Opt[] = [

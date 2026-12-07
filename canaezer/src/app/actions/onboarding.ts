@@ -3,9 +3,9 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import {
-    CHILDREN, CONFESSION, COUNTRIES_AFRICA, COUNTRIES_DIASPORA, DISCOVERY,
-    EDUCATION, GENDERS, MARITAL, MARRIAGE_VALUES, PRACTICE, RESIDENCE, TRAITS,
-    values,
+    CHILDREN, CONFESSION, COUNTRIES_AFRICA, COUNTRIES_DIASPORA, COUNTRIES_ORIGIN,
+    DISCOVERY, EDUCATION, GENDERS, MARITAL, MARRIAGE_VALUES, PRACTICE, RESIDENCE,
+    TRAITS, values,
 } from "@/lib/onboarding/options";
 
 type StepResult = { error?: string };
@@ -119,10 +119,18 @@ export async function saveStep(
             const list = res === "afrique" ? COUNTRIES_AFRICA : COUNTRIES_DIASPORA;
             const country = oneOf(payload.country, list);
             const city = text(payload.region, 80);
-            if (!country) return { error: "Choisis ton pays." };
+            if (!country) return { error: "Choisis ton pays de résidence." };
+
+            let origin: string | null = null;
+            if (res === "diaspora") {
+                origin = oneOf(payload.origin_country, COUNTRIES_ORIGIN);
+                if (!origin) return { error: "Choisis ton pays d'origine." };
+            }
+
             if (city.length < 2) return { error: "Indique ta ville." };
             fields.residence_type = res;
             fields.country = country;
+            fields.origin_country = origin;
             fields.region = city;
             break;
         }
@@ -156,6 +164,7 @@ export async function saveStep(
 
 /* ---------- Génération de la bio ---------- */
 type BioProfile = {
+    residence_type: string; origin_country: string | null;
     first_name: string; gender: string; birth_date: string;
     marital_status: string; profession: string; country: string; region: string;
     confession: string; practice_frequency: string; wants_children: string;
@@ -211,8 +220,13 @@ function buildBio(p: BioProfile): string {
         })
         .filter((x): x is string => !!x);
 
+    const originPart =
+        p.residence_type === "diaspora" && p.origin_country
+            ? `Mon pays d'origine : ${p.origin_country}. `
+            : "";
+
     const parts = [
-        `Je m'appelle ${p.first_name}, j'ai ${age} ans et je suis ${marital}. Je vis à ${p.region} (${p.country}).`,
+        `Je m'appelle ${p.first_name}, j'ai ${age} ans et je suis ${marital}. ${originPart}Je vis à ${p.region} (${p.country}).`,
         `Je suis ${faithMap[p.confession] ?? "chrétien(ne)"} et ${practiceMap[p.practice_frequency] ?? "je suis croyant(e)"}.`,
         `Côté vie professionnelle : ${p.profession}.`,
         vals.length ? `Pour moi, le mariage, c'est ${joinList(vals)}.` : "",
@@ -244,6 +258,7 @@ export async function finishOnboarding(blur: boolean): Promise<StepResult> {
         p.profession && p.education && p.height_cm && p.residence_type &&
         p.country && p.region && p.confession && p.practice_frequency &&
         p.wants_children &&
+        (p.residence_type !== "diaspora" || p.origin_country) &&
         (p.marriage_values?.length ?? 0) >= 2 &&
         (p.seeking_traits?.length ?? 0) >= 2;
 

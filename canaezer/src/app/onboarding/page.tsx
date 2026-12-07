@@ -33,6 +33,7 @@ export default async function OnboardingPage() {
         residence_type: p.residence_type ?? "",
         country: p.country ?? "",
         region: p.region ?? "",
+        origin_country: p.origin_country ?? "",
         confession: p.confession ?? "",
         practice_frequency: p.practice_frequency ?? "",
         marriage_values: p.marriage_values ?? [],

@@ -4,8 +4,9 @@ import { useState, useTransition, type ReactNode } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { saveStep, finishOnboarding } from "@/app/actions/onboarding";
 import {
-    CHILDREN, CONFESSION, COUNTRIES_AFRICA, COUNTRIES_DIASPORA, DISCOVERY,
-    EDUCATION, GENDERS, MARITAL, MARRIAGE_VALUES, PRACTICE, RESIDENCE, TRAITS,
+    CHILDREN, CONFESSION, COUNTRIES_AFRICA, COUNTRIES_DIASPORA, COUNTRIES_ORIGIN,
+    DISCOVERY, EDUCATION, GENDERS, MARITAL, MARRIAGE_VALUES, PRACTICE, RESIDENCE,
+    TRAITS,
 } from "@/lib/onboarding/options";
 
 export type InitialData = {
@@ -13,7 +14,7 @@ export type InitialData = {
     birth_day: string; birth_month: string; birth_year: string;
     marital_status: string; wants_children: string;
     profession: string; education: string; height_cm: string;
-    residence_type: string; country: string; region: string;
+    residence_type: string; country: string; origin_country: string; region: string;
     confession: string; practice_frequency: string;
     marriage_values: string[]; seeking_traits: string[];
     blur_photos: boolean; step: number;
@@ -108,7 +109,7 @@ export default function Wizard({
             case 3: return d.birth_day && d.birth_month && d.birth_year;
             case 4: return d.marital_status && d.wants_children;
             case 5: return d.profession.trim().length >= 2 && d.education && height >= 120 && height <= 230;
-            case 6: return d.residence_type && d.country && d.region.trim().length >= 2;
+            case 6: return d.residence_type && d.country && d.region.trim().length >= 2 && (d.residence_type !== "diaspora" || d.origin_country);
             case 7: return d.confession && d.practice_frequency && d.marriage_values.length >= 2 && d.seeking_traits.length >= 2;
             case 8: return photoCount >= 1;
             default: return false;
@@ -122,7 +123,7 @@ export default function Wizard({
             case 3: return { day: d.birth_day, month: d.birth_month, year: d.birth_year };
             case 4: return { marital_status: d.marital_status, wants_children: d.wants_children };
             case 5: return { profession: d.profession, education: d.education, height_cm: d.height_cm };
-            case 6: return { residence_type: d.residence_type, country: d.country, region: d.region };
+            case 6: return { residence_type: d.residence_type, country: d.country, origin_country: d.origin_country, region: d.region };
             case 7: return {
                 confession: d.confession, practice_frequency: d.practice_frequency,
                 marriage_values: d.marriage_values, seeking_traits: d.seeking_traits,
@@ -390,6 +391,7 @@ export default function Wizard({
                                         if (d.residence_type !== o.value) {
                                             set("residence_type", o.value);
                                             set("country", "");
+                                            set("origin_country", "");
                                         }
                                     }}
                                 >
@@ -399,20 +401,35 @@ export default function Wizard({
                         </div>
                         {d.residence_type && (
                             <>
-                                <Label>Pays</Label>
+                                {d.residence_type === "diaspora" && (
+                                    <>
+                                        <Label>Pays d&apos;origine</Label>
+                                        <select
+                                            className={INPUT}
+                                            value={d.origin_country}
+                                            onChange={(e) => set("origin_country", e.target.value)}
+                                        >
+                                            <option value="">Sélectionne ton pays d&apos;origine</option>
+                                            {COUNTRIES_ORIGIN.map((c) => (
+                                                <option key={c} value={c}>{c}</option>
+                                            ))}
+                                        </select>
+                                    </>
+                                )}
+                                <Label>{d.residence_type === "diaspora" ? "Pays de résidence" : "Pays"}</Label>
                                 <select className={INPUT} value={d.country} onChange={(e) => set("country", e.target.value)}>
                                     <option value="">Sélectionne ton pays</option>
                                     {countries.map((c) => (
                                         <option key={c} value={c}>{c}</option>
                                     ))}
                                 </select>
-                                <Label>Ta ville</Label>
+                                <Label>Ta ville de résidence</Label>
                                 <input
                                     className={INPUT}
                                     value={d.region}
                                     maxLength={80}
                                     onChange={(e) => set("region", e.target.value)}
-                                    placeholder="Ex : Lomé"
+                                    placeholder="Ta ville"
                                 />
                             </>
                         )}
