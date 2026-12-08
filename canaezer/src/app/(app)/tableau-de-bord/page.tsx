@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { signedPhotoUrls } from "@/lib/photos";
 import { setPaused } from "@/app/actions/visibility";
 import ProfileCard, { type CardData } from "@/components/profile-card";
+import ProfileStats from "@/components/profile-stats";
 
 const VERSES = [
     { text: "L'Éternel Dieu dit: Il n'est pas bon que l'homme soit seul; je lui ferai une aide semblable à lui.", ref: "Genèse 2:18" },
@@ -200,9 +201,11 @@ export default async function TableauDeBordPage() {
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
                 <Tile href="/messages" icon="💬" label="Messages" badge={unreadMessages} />
                 <Tile href="/demandes" icon="💌" label="Demandes" badge={pendingRequests} />
-                <Tile href="/decouvrir" icon="🧭" label="Découvrir" />
-                <Tile href="/mon-profil" icon="👤" label="Mon profil" />
+                <Tile href="/visiteurs" icon="👁️" label="Visiteurs" />
+                <Tile href="/favoris" icon="⭐" label="Favoris" />
             </div>
+
+            <ProfileStats />
 
             <div className="grid gap-4 md:grid-cols-2">
                 <section className="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-gray-200">
@@ -237,8 +240,8 @@ export default async function TableauDeBordPage() {
                             name="paused"
                             value="false"
                             className={`rounded-xl border-2 px-3 py-3 text-sm font-semibold ${!me.paused
-                                    ? "border-emerald-600 bg-emerald-50 text-emerald-800"
-                                    : "border-gray-200 bg-white text-gray-600 hover:border-emerald-300"
+                                ? "border-emerald-600 bg-emerald-50 text-emerald-800"
+                                : "border-gray-200 bg-white text-gray-600 hover:border-emerald-300"
                                 }`}
                         >
                             👁️ Profil actif
@@ -247,8 +250,8 @@ export default async function TableauDeBordPage() {
                             name="paused"
                             value="true"
                             className={`rounded-xl border-2 px-3 py-3 text-sm font-semibold ${me.paused
-                                    ? "border-sky-500 bg-sky-50 text-sky-800"
-                                    : "border-gray-200 bg-white text-gray-600 hover:border-sky-300"
+                                ? "border-sky-500 bg-sky-50 text-sky-800"
+                                : "border-gray-200 bg-white text-gray-600 hover:border-sky-300"
                                 }`}
                         >
                             ⏸️ En pause
