@@ -1,19 +1,15 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { signedPhotoUrls } from "@/lib/photos";
 import { updateBio } from "@/app/actions/profile";
+import PhotoManager, { type Slot } from "@/components/photo-manager";
 import ProfileDetails, {
     ageFromBirthDate,
     type ProfileData,
 } from "@/components/profile-details";
 
 type Search = Record<string, string | string[] | undefined>;
-
-const STATUS: Record<string, { label: string; cls: string }> = {
-    pending: { label: "En validation", cls: "bg-amber-100 text-amber-800" },
-    approved: { label: "Validée", cls: "bg-emerald-100 text-emerald-800" },
-    rejected: { label: "Refusée", cls: "bg-red-100 text-red-800" },
-};
 
 export default async function MonProfilPage({
     searchParams,
@@ -32,7 +28,7 @@ export default async function MonProfilPage({
         supabase.from("profiles").select("*").eq("id", user.id).single(),
         supabase
             .from("profile_photos")
-            .select("position, storage_path, status")
+            .select("position, storage_path, status, reject_reason")
             .eq("user_id", user.id)
             .order("position"),
     ]);
@@ -41,6 +37,16 @@ export default async function MonProfilPage({
 
     const photos = photoRows ?? [];
     const urls = await signedPhotoUrls(supabase, photos.map((r) => r.storage_path));
+
+    const slots: Slot[] = [1, 2, 3].map((pos) => {
+        const ph = photos.find((x) => x.position === pos);
+        return {
+            position: pos,
+            url: ph ? urls.get(ph.storage_path) ?? null : null,
+            status: ph?.status ?? null,
+            reason: ph?.reject_reason ?? null,
+        };
+    });
 
     const profile: ProfileData = {
         first_name: row.first_name ?? "",
@@ -63,35 +69,22 @@ export default async function MonProfilPage({
 
     return (
         <div>
-            <h1 className="text-2xl font-bold">Mon profil 👤</h1>
+            <div className="flex items-center justify-between">
+                <h1 className="text-2xl font-bold">Mon profil 👤</h1>
+                <Link
+                    href="/parametres"
+                    className="rounded-lg bg-white px-3 py-1.5 text-sm font-medium text-gray-700 ring-1 ring-gray-200 hover:bg-gray-50"
+                >
+                    ⚙️ Paramètres
+                </Link>
+            </div>
 
             <div className="mt-5 grid gap-8 md:grid-cols-2">
                 <div>
                     <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-gray-500">
                         Mes photos
                     </h2>
-                    <div className="grid grid-cols-3 gap-3">
-                        {photos.map((ph) => {
-                            const url = urls.get(ph.storage_path);
-                            const st = STATUS[ph.status] ?? STATUS.pending;
-                            return (
-                                <div key={ph.position}>
-                                    <div className="aspect-[3/4] overflow-hidden rounded-xl bg-emerald-100 ring-1 ring-gray-200">
-                                        {url && (
-                                            // eslint-disable-next-line @next/next/no-img-element
-                                            <img src={url} alt={`Photo ${ph.position}`} className="h-full w-full object-cover" />
-                                        )}
-                                    </div>
-                                    <span className={`mt-1 inline-block rounded-full px-2 py-0.5 text-xs font-medium ${st.cls}`}>
-                                        {st.label}
-                                    </span>
-                                </div>
-                            );
-                        })}
-                    </div>
-                    <p className="mt-3 text-xs text-gray-500">
-                        Ton profil apparaît dans Découvrir dès qu&apos;une photo est validée.
-                    </p>
+                    <PhotoManager userId={user.id} slots={slots} />
 
                     <h2 className="mb-2 mt-8 text-sm font-semibold uppercase tracking-wide text-gray-500">
                         Ma bio

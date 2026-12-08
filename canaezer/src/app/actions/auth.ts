@@ -7,6 +7,32 @@ export type FormState = { error?: string; success?: string };
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+function signUpError(code: string | undefined, status: number | undefined, message: string) {
+    switch (code) {
+        case "over_email_send_rate_limit":
+        case "over_request_rate_limit":
+            return "Trop de tentatives pour le moment. Patiente environ une heure, puis réessaie.";
+        case "user_already_exists":
+        case "email_exists":
+            return "Un compte existe déjà avec cette adresse. Essaie de te connecter.";
+        case "weak_password":
+            return "Mot de passe trop faible. Utilise au moins 8 caractères, avec des lettres et des chiffres.";
+        case "signup_disabled":
+            return "Les inscriptions sont désactivées pour le moment.";
+        case "email_address_invalid":
+            return "Cette adresse email n'est pas acceptée. Utilise une autre adresse.";
+        case "validation_failed":
+            return "Adresse email ou mot de passe invalide.";
+        default: {
+            const base = "Inscription impossible. Réessaie dans un instant.";
+            // En développement, on affiche la cause technique pour t'aider à la corriger
+            return process.env.NODE_ENV !== "production"
+                ? `${base} [${code ?? "?"} / ${status ?? "?"} : ${message}]`
+                : base;
+        }
+    }
+}
+
 export async function signUp(
     _prev: FormState,
     formData: FormData
@@ -25,10 +51,10 @@ export async function signUp(
     const { data, error } = await supabase.auth.signUp({ email, password });
 
     if (error) {
-        return { error: "Inscription impossible. Réessaie dans un instant." };
+        return { error: signUpError(error.code, error.status, error.message) };
     }
 
-    if (data.session) redirect("/tableau-de-bord");
+    if (data.session) redirect("/onboarding");
 
     return {
         success:

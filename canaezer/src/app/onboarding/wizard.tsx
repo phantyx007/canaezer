@@ -2,6 +2,7 @@
 
 import { useState, useTransition, type ReactNode } from "react";
 import { createClient } from "@/lib/supabase/client";
+import { deleteProfilePhoto, uploadProfilePhoto } from "@/lib/photo-upload";
 import { saveStep, finishOnboarding } from "@/app/actions/onboarding";
 import {
     CHILDREN, CONFESSION, COUNTRIES_AFRICA, COUNTRIES_DIASPORA, COUNTRIES_ORIGIN,
@@ -50,22 +51,6 @@ function Choice({
 
 function Label({ children }: { children: ReactNode }) {
     return <p className="mb-2 mt-5 text-sm font-semibold text-gray-800">{children}</p>;
-}
-
-async function compress(file: File): Promise<Blob> {
-    const bitmap = await createImageBitmap(file);
-    const scale = Math.min(1, 1080 / Math.max(bitmap.width, bitmap.height));
-    const canvas = document.createElement("canvas");
-    canvas.width = Math.round(bitmap.width * scale);
-    canvas.height = Math.round(bitmap.height * scale);
-    canvas.getContext("2d")!.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-    return new Promise((resolve, reject) =>
-        canvas.toBlob(
-            (b) => (b ? resolve(b) : reject(new Error("compression"))),
-            "image/webp",
-            0.82
-        )
-    );
 }
 
 export default function Wizard({
@@ -169,21 +154,7 @@ export default function Wizard({
         }
         setBusySlot(position);
         try {
-            const blob = await compress(file);
-            const supabase = createClient();
-            const path = `${userId}/${position}.webp`;
-
-            const up = await supabase.storage
-                .from("profile-photos")
-                .upload(path, blob, { upsert: true, contentType: blob.type || "image/webp" });
-            if (up.error) throw up.error;
-
-            await supabase.from("profile_photos").delete().eq("user_id", userId).eq("position", position);
-            const ins = await supabase
-                .from("profile_photos")
-                .insert({ user_id: userId, storage_path: path, position });
-            if (ins.error) throw ins.error;
-
+            const blob = await uploadProfilePhoto(createClient(), userId, position, file);
             setPhotos((p) => ({ ...p, [position]: URL.createObjectURL(blob) }));
         } catch {
             setError("Envoi de la photo impossible. Réessaie.");
@@ -196,9 +167,7 @@ export default function Wizard({
         setError("");
         setBusySlot(position);
         try {
-            const supabase = createClient();
-            await supabase.from("profile_photos").delete().eq("user_id", userId).eq("position", position);
-            await supabase.storage.from("profile-photos").remove([`${userId}/${position}.webp`]);
+            await deleteProfilePhoto(createClient(), userId, position);
             setPhotos((p) => ({ ...p, [position]: null }));
         } catch {
             setError("Suppression impossible. Réessaie.");
@@ -530,7 +499,11 @@ export default function Wizard({
                             ))}
                         </div>
 
-                        <label className="mt-6 flex items-start gap-3 rounded-xl bg-emerald-100 p-3 text-sm text-emerald-900">
+                        <p className="mt-4 text-center text-xs text-gray-500">
+                            Chaque photo est vérifiée avant d&apos;être visible par les autres membres.
+                        </p>
+
+                        <label className="mt-4 flex items-start gap-3 rounded-xl bg-emerald-100 p-3 text-sm text-emerald-900">
                             <input
                                 type="checkbox"
                                 className="mt-1"

@@ -1,0 +1,83 @@
+import Link from "next/link";
+import { notFound, redirect } from "next/navigation";
+import { createClient } from "@/lib/supabase/server";
+import { signedPhotoUrls } from "@/lib/photos";
+import Avatar from "@/components/avatar";
+import Chat, { CHAT_PAGE, type Msg } from "@/components/chat";
+import ReportBlock from "@/components/report-block";
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+type Header = {
+    other_id: string;
+    first_name: string;
+    age_years: number;
+    verified: boolean;
+    blur_photos: boolean;
+    photo_path: string | null;
+};
+
+export default async function ConversationPage({
+    params,
+}: {
+    params: Promise<{ id: string }>;
+}) {
+    const { id } = await params;
+    if (!UUID.test(id)) notFound();
+
+    const supabase = await createClient();
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) redirect("/connexion");
+
+    const [{ data: conv }, { data: rows }] = await Promise.all([
+        supabase.rpc("get_conversation", { p_request: id }),
+        supabase
+            .from("messages")
+            .select("id, sender_id, body, created_at")
+            .eq("request_id", id)
+            .order("created_at", { ascending: false })
+            .limit(CHAT_PAGE + 1),
+    ]);
+
+    const other = (Array.isArray(conv) ? conv[0] : null) as Header | null;
+    if (!other) notFound();
+
+    const all = (rows ?? []) as Msg[];
+    const initial = all.slice(0, CHAT_PAGE).reverse();
+    const urls = await signedPhotoUrls(supabase, [other.photo_path]);
+    const url = other.photo_path ? urls.get(other.photo_path) : undefined;
+
+    return (
+        <div className="mx-auto max-w-2xl">
+            <Link href="/messages" className="text-sm font-medium text-emerald-700 hover:underline">
+                ← Messages
+            </Link>
+
+            <div className="mt-3 flex items-center gap-3 rounded-2xl bg-white p-3 shadow-sm ring-1 ring-gray-200">
+                <Avatar url={url} name={other.first_name} />
+                <div className="min-w-0 flex-1">
+                    <p className="font-semibold">
+                        {other.first_name}, {other.age_years}
+                        {other.verified && <span className="ml-1 text-emerald-600">✓</span>}
+                    </p>
+                </div>
+                <Link
+                    href={`/decouvrir/${other.other_id}`}
+                    className="rounded-lg bg-gray-100 px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-200"
+                >
+                    Voir le profil
+                </Link>
+            </div>
+
+            <ReportBlock targetId={other.other_id} firstName={other.first_name} />
+
+            <Chat
+                requestId={id}
+                userId={user.id}
+                otherName={other.first_name}
+                initialMessages={initial}
+                initialHasMore={all.length > CHAT_PAGE}
+            />
+        </div>
+    );
+}
