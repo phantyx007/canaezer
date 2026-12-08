@@ -202,11 +202,6 @@ export default async function TableauDeBordPage() {
 
             <ProfileStats />
 
-            <Link href="/academie" className="block rounded-2xl bg-amber-50 p-5 ring-1 ring-amber-200">
-                <p className="font-semibold">📖 Académie du mariage</p>
-                <p className="text-sm text-gray-600">Apprends et prépare-toi →</p>
-            </Link>
-
             <div className="grid gap-4 md:grid-cols-2">
                 <section className="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-gray-200">
                     <h2 className="font-semibold">Demandes aujourd&apos;hui</h2>

@@ -1,6 +1,6 @@
 /* eslint-disable @next/next/no-img-element */
 import Link from "next/link";
-import { MapPin, Church } from "lucide-react";
+import { MapPin, Church, Briefcase } from "lucide-react";
 import FavoriteStar from "@/components/favorite-star";
 import { CONFESSION, labelOf } from "@/lib/onboarding/options";
 
@@ -11,6 +11,7 @@ export type CardData = {
     country: string;
     region: string;
     confession: string;
+    profession?: string | null;
     verified: boolean;
     is_premium: boolean;
     photo_path: string | null;
@@ -44,10 +45,16 @@ export default function ProfileCard({ c, url, sameFaith = false }: { c: CardData
                         </p>
                     </div>
                 </div>
-                <p className="flex items-center gap-1.5 px-3 py-2.5 text-xs text-gray-600">
-                    <Church size={14} className="shrink-0" />
-                    <span className="truncate">{sameFaith ? "Même confession" : labelOf(CONFESSION, c.confession)}</span>
-                </p>
+                <div className="space-y-1.5 px-3 py-2.5 text-xs text-gray-600">
+                    <p className={`flex items-center gap-1.5 ${sameFaith ? "font-semibold text-emerald-700" : ""}`}>
+                        <Church size={14} className="shrink-0" />
+                        <span className="truncate">{labelOf(CONFESSION, c.confession)}</span>
+                    </p>
+                    <p className="flex items-center gap-1.5">
+                        <Briefcase size={14} className="shrink-0" />
+                        <span className="truncate">{c.profession || "Non précisée"}</span>
+                    </p>
+                </div>
             </Link>
             <FavoriteStar targetId={c.id} />
         </div>
