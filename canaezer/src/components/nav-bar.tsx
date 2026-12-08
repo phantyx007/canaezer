@@ -14,6 +14,7 @@ type LinkDef = {
 const BASE: LinkDef[] = [
     { href: "/tableau-de-bord", label: "Accueil", icon: "🏠" },
     { href: "/decouvrir", label: "Découvrir", icon: "🧭" },
+    { href: "/visiteurs", label: "Visiteurs", icon: "👁️" },
     { href: "/favoris", label: "Favoris", icon: "⭐" },
     { href: "/demandes", label: "Demandes", icon: "💌", badge: "requests" },
     { href: "/messages", label: "Messages", icon: "💬", badge: "messages" },
@@ -64,12 +65,12 @@ export default function NavBar({
                         CanaEzer
                     </Link>
 
-                    <nav className="hidden items-center gap-1 md:flex">
+                    <nav className="hidden items-center lg:flex">
                         {links.map((l) => (
                             <Link
                                 key={l.href}
                                 href={l.href}
-                                className={`flex items-center rounded-lg px-3 py-2 text-sm font-medium transition ${active(l.href)
+                                className={`flex items-center rounded-lg px-2 py-2 text-sm font-medium transition ${active(l.href)
                                     ? "bg-emerald-100 text-emerald-800"
                                     : "text-gray-600 hover:bg-gray-100"
                                     }`}
@@ -81,7 +82,7 @@ export default function NavBar({
                     </nav>
 
                     <div className="flex items-center gap-3">
-                        <span className="hidden text-sm text-gray-600 sm:inline">{firstName}</span>
+                        <span className="hidden text-sm text-gray-600 sm:inline lg:hidden xl:inline">{firstName}</span>
                         <form action={signOut}>
                             <button className="rounded-lg px-3 py-1.5 text-sm font-medium text-gray-600 hover:bg-gray-100">
                                 Déconnexion
@@ -92,14 +93,14 @@ export default function NavBar({
             </header>
 
             <nav
-                className={`fixed inset-x-0 bottom-0 z-20 grid border-t border-gray-200 bg-white md:hidden ${isAdmin ? "grid-cols-7" : "grid-cols-6"
+                className={`fixed inset-x-0 bottom-0 z-20 grid border-t border-gray-200 bg-white lg:hidden ${isAdmin ? "grid-cols-8" : "grid-cols-7"
                     }`}
             >
                 {links.map((l) => (
                     <Link
                         key={l.href}
                         href={l.href}
-                        className={`relative flex flex-col items-center gap-0.5 py-2 text-[11px] font-medium ${active(l.href) ? "text-emerald-700" : "text-gray-500"
+                        className={`relative flex flex-col items-center gap-0.5 py-2 text-[10px] font-medium ${active(l.href) ? "text-emerald-700" : "text-gray-500"
                             }`}
                     >
                         <span className="relative text-lg">

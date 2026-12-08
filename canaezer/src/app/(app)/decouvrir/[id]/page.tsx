@@ -43,6 +43,7 @@ export default async function ProfilePage({
 
     const p = (Array.isArray(data) ? data[0] : null) as FullProfile | null;
     if (!p) notFound();
+    await supabase.rpc("record_view", { p_target: id });
 
     const { data: fav } = await supabase
         .from("favorites").select("target_id")
