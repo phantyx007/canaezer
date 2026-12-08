@@ -11,13 +11,14 @@ export default async function AppLayout({
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) redirect("/connexion");
 
-    const [{ data: profile }, { data: counts }] = await Promise.all([
+    const [{ data: profile }, { data: counts }, { data: notifs }] = await Promise.all([
         supabase
             .from("profiles")
             .select("first_name, onboarding_completed, suspended, is_admin")
             .eq("id", user.id)
             .single(),
         supabase.rpc("unread_counts"),
+        supabase.rpc("my_notifications"),
     ]);
 
     if (!profile) redirect("/connexion");
@@ -25,6 +26,8 @@ export default async function AppLayout({
     if (!profile.onboarding_completed) redirect("/onboarding");
 
     const c = Array.isArray(counts) ? counts[0] : null;
+    const unreadNotifications = ((notifs ?? []) as { is_read: boolean }[])
+        .filter((n) => !n.is_read).length;
 
     let adminTodo = 0;
     if (profile.is_admin) {
@@ -39,10 +42,11 @@ export default async function AppLayout({
                 firstName={profile.first_name ?? ""}
                 pendingRequests={c?.pending_requests ?? 0}
                 unreadMessages={c?.unread_messages ?? 0}
+                unreadNotifications={unreadNotifications}
                 isAdmin={!!profile.is_admin}
                 adminTodo={adminTodo}
             />
-            <div className="mx-auto max-w-5xl px-4 pb-24 pt-6 md:pb-10">{children}</div>
+            <div className="mx-auto max-w-5xl px-4 pb-24 pt-6 lg:pb-10">{children}</div>
         </div>
     );
 }

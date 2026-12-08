@@ -36,12 +36,14 @@ export default function NavBar({
     firstName,
     pendingRequests,
     unreadMessages,
+    unreadNotifications,
     isAdmin,
     adminTodo,
 }: {
     firstName: string;
     pendingRequests: number;
     unreadMessages: number;
+    unreadNotifications: number;
     isAdmin: boolean;
     adminTodo: number;
 }) {
@@ -81,10 +83,14 @@ export default function NavBar({
                         ))}
                     </nav>
 
-                    <div className="flex items-center gap-3">
-                        <span className="hidden text-sm text-gray-600 sm:inline lg:hidden xl:inline">{firstName}</span>
+                    <div className="flex items-center gap-2">
+                        <Link href="/notifications" aria-label="Notifications" className="flex items-center rounded-lg px-2 py-1.5 hover:bg-gray-100">
+                            🔔
+                            <Badge n={pathname === "/notifications" ? 0 : unreadNotifications} />
+                        </Link>
+                        <span className="hidden text-sm text-gray-600 sm:inline lg:hidden">{firstName}</span>
                         <form action={signOut}>
-                            <button className="rounded-lg px-3 py-1.5 text-sm font-medium text-gray-600 hover:bg-gray-100">
+                            <button className="rounded-lg px-2 py-1.5 text-sm font-medium text-gray-600 hover:bg-gray-100">
                                 Déconnexion
                             </button>
                         </form>
