@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import NavBar from "@/components/nav-bar";
+import Coach from "@/components/coach";
 
 export default async function AppLayout({
     children,
@@ -47,6 +48,7 @@ export default async function AppLayout({
                 adminTodo={adminTodo}
             />
             <div className="mx-auto max-w-5xl px-4 pb-24 pt-6 lg:pb-10">{children}</div>
+            <Coach />
         </div>
     );
 }

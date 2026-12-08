@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { MessageCircle, Heart, Eye, Star } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { signedPhotoUrls } from "@/lib/photos";
 import { setPaused } from "@/app/actions/visibility";
@@ -30,29 +31,23 @@ const TONES = {
     amber: "bg-amber-50 text-amber-900 ring-amber-200",
 };
 
-function Tile({
-    href,
-    icon,
-    label,
-    badge = 0,
-}: {
-    href: string;
-    icon: string;
-    label: string;
-    badge?: number;
-}) {
+const TILE_STYLE: Record<string, { Icon: typeof Eye; sub: string }> = {
+    "/messages": { Icon: MessageCircle, sub: "Conversations" },
+    "/demandes": { Icon: Heart, sub: "Reçues" },
+    "/visiteurs": { Icon: Eye, sub: "Qui m'a vu" },
+    "/favoris": { Icon: Star, sub: "Mes coups de cœur" },
+};
+
+function Tile({ href, label, badge = 0 }: { href: string; label: string; badge?: number }) {
+    const { Icon, sub } = TILE_STYLE[href];
     return (
-        <Link
-            href={href}
-            className="relative rounded-2xl bg-white p-4 text-center shadow-sm ring-1 ring-gray-200 transition hover:shadow-md"
-        >
+        <Link href={href} className="relative flex flex-col items-center rounded-2xl bg-white p-5 shadow-sm ring-1 ring-gray-100 hover:shadow-md">
             {badge > 0 && (
-                <span className="absolute right-3 top-3 min-w-[20px] rounded-full bg-red-500 px-1.5 text-xs font-bold leading-5 text-white">
-                    {badge > 9 ? "9+" : badge}
-                </span>
+                <span className="absolute right-3 top-3 rounded-full bg-red-500 px-1.5 text-xs font-bold leading-5 text-white">{badge}</span>
             )}
-            <div className="text-3xl">{icon}</div>
-            <p className="mt-1 text-sm font-semibold">{label}</p>
+            <span className="rounded-2xl bg-emerald-50 p-3 text-emerald-600"><Icon size={24} /></span>
+            <span className="mt-3 font-semibold">{label}</span>
+            <span className="text-center text-xs text-gray-500">{sub}</span>
         </Link>
     );
 }
@@ -199,13 +194,18 @@ export default async function TableauDeBordPage() {
             </section>
 
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                <Tile href="/messages" icon="💬" label="Messages" badge={unreadMessages} />
-                <Tile href="/demandes" icon="💌" label="Demandes" badge={pendingRequests} />
-                <Tile href="/visiteurs" icon="👁️" label="Visiteurs" />
-                <Tile href="/favoris" icon="⭐" label="Favoris" />
+                <Tile href="/messages" label="Messages" badge={unreadMessages} />
+                <Tile href="/demandes" label="Demandes" badge={pendingRequests} />
+                <Tile href="/visiteurs" label="Visiteurs" />
+                <Tile href="/favoris" label="Favoris" />
             </div>
 
             <ProfileStats />
+
+            <Link href="/academie" className="block rounded-2xl bg-amber-50 p-5 ring-1 ring-amber-200">
+                <p className="font-semibold">📖 Académie du mariage</p>
+                <p className="text-sm text-gray-600">Apprends et prépare-toi →</p>
+            </Link>
 
             <div className="grid gap-4 md:grid-cols-2">
                 <section className="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-gray-200">
@@ -224,14 +224,7 @@ export default async function TableauDeBordPage() {
                                 </p>
                             </div>
                             <div className="mt-2 h-2 rounded-full bg-gray-200">
-                                <div
-                                    className="h-2 rounded-full bg-emerald-600"
-                                    style={{ width: `${(left / limit) * 100}%` }}
-                                />
-                                <Link href="/academie" className="block rounded-2xl bg-amber-50 p-5 ring-1 ring-amber-200">
-                                    <p className="font-semibold">📖 Académie du mariage</p>
-                                    <p className="text-sm text-gray-600">Apprends et prépare-toi →</p>
-                                </Link>
+                                <div className="h-2 rounded-full bg-emerald-600" style={{ width: `${(left / limit) * 100}%` }} />
                             </div>
                         </>
                     )}
@@ -243,20 +236,14 @@ export default async function TableauDeBordPage() {
                         <button
                             name="paused"
                             value="false"
-                            className={`rounded-xl border-2 px-3 py-3 text-sm font-semibold ${!me.paused
-                                ? "border-emerald-600 bg-emerald-50 text-emerald-800"
-                                : "border-gray-200 bg-white text-gray-600 hover:border-emerald-300"
-                                }`}
+                            className={`rounded-xl border-2 px-3 py-3 text-sm font-semibold ${!me.paused ? "border-emerald-600 bg-emerald-50 text-emerald-800" : "border-gray-200 bg-white text-gray-600"}`}
                         >
                             👁️ Profil actif
                         </button>
                         <button
                             name="paused"
                             value="true"
-                            className={`rounded-xl border-2 px-3 py-3 text-sm font-semibold ${me.paused
-                                ? "border-sky-500 bg-sky-50 text-sky-800"
-                                : "border-gray-200 bg-white text-gray-600 hover:border-sky-300"
-                                }`}
+                            className={`rounded-xl border-2 px-3 py-3 text-sm font-semibold ${me.paused ? "border-sky-500 bg-sky-50 text-sky-800" : "border-gray-200 bg-white text-gray-600"}`}
                         >
                             ⏸️ En pause
                         </button>
@@ -271,9 +258,7 @@ export default async function TableauDeBordPage() {
                 <div className="flex items-end justify-between gap-3">
                     <div>
                         <h2 className="text-lg font-bold">Des profils pour toi ✨</h2>
-                        <p className="text-sm text-gray-600">
-                            Classés selon ta confession, ton pays et ta pratique.
-                        </p>
+                        <p className="text-sm text-gray-600">Classés selon ta confession, ton pays et ta pratique.</p>
                     </div>
                     <Link href="/decouvrir" className="shrink-0 text-sm font-semibold text-emerald-700 hover:underline">
                         Voir tout →
