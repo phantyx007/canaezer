@@ -228,6 +228,10 @@ export default async function TableauDeBordPage() {
                                     className="h-2 rounded-full bg-emerald-600"
                                     style={{ width: `${(left / limit) * 100}%` }}
                                 />
+                                <Link href="/academie" className="block rounded-2xl bg-amber-50 p-5 ring-1 ring-amber-200">
+                                    <p className="font-semibold">📖 Académie du mariage</p>
+                                    <p className="text-sm text-gray-600">Apprends et prépare-toi →</p>
+                                </Link>
                             </div>
                         </>
                     )}
