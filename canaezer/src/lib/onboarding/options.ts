@@ -101,3 +101,7 @@ export const TRAITS: Trait[] = [
     { value: "humour", label: "Plein(e) d'humour", masc: "plein d'humour", fem: "pleine d'humour" },
     { value: "calme", label: "Calme et posé(e)", masc: "calme et posé", fem: "calme et posée" },
 ];
+export const labelOf = (
+    list: readonly { value: string; label: string }[],
+    v: string | null | undefined
+) => list.find((o) => o.value === v)?.label ?? "";
