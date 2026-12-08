@@ -84,6 +84,12 @@ export default function NavBar({
                     </nav>
 
                     <div className="flex items-center gap-2">
+                        <Link
+                            href="/premium"
+                            className={`rounded-lg px-2 py-1.5 text-sm font-semibold text-amber-700 ${active("/premium") ? "bg-amber-100" : "hover:bg-amber-50"}`}
+                        >
+                            👑 Premium
+                        </Link>
                         <Link href="/notifications" aria-label="Notifications" className="flex items-center rounded-lg px-2 py-1.5 hover:bg-gray-100">
                             🔔
                             <Badge n={pathname === "/notifications" ? 0 : unreadNotifications} />
