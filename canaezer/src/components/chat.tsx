@@ -65,7 +65,9 @@ export default function Chat({
                     const m = payload.new as Msg;
                     setMessages((prev) => (prev.some((x) => x.id === m.id) ? prev : [...prev, m]));
                     if (m.sender_id !== userId) {
-                        void supabase.rpc("mark_conversation_read", { p_request: requestId });
+                        supabase
+                            .rpc("mark_conversation_read", { p_request: requestId })
+                            .then(() => router.refresh());
                     }
                 }
             )
@@ -74,7 +76,7 @@ export default function Chat({
         return () => {
             void supabase.removeChannel(channel);
         };
-    }, [supabase, requestId, userId]);
+    }, [supabase, requestId, userId, router]);
 
     async function send() {
         const body = text.trim();
@@ -130,8 +132,8 @@ export default function Chat({
     }
 
     return (
-        <div className="mt-4 rounded-2xl bg-white shadow-sm ring-1 ring-gray-200">
-            <div ref={listRef} className="h-[50vh] space-y-2 overflow-y-auto p-4">
+        <div className="mt-3 flex min-h-0 flex-1 flex-col rounded-2xl bg-white shadow-sm ring-1 ring-gray-200">
+            <div ref={listRef} className="min-h-0 flex-1 space-y-2 overflow-y-auto p-4">
                 {hasMore && (
                     <div className="text-center">
                         <button
@@ -180,7 +182,7 @@ export default function Chat({
                 })}
             </div>
 
-            <form onSubmit={onSubmit} className="border-t border-gray-200 p-3">
+            <form onSubmit={onSubmit} className="shrink-0 border-t border-gray-200 p-3">
                 {error && <p className="mb-2 rounded-lg bg-red-50 p-2 text-xs text-red-700">{error}</p>}
                 <div className="flex items-end gap-2">
                     <textarea

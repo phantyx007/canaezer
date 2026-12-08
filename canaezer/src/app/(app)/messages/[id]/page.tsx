@@ -48,28 +48,36 @@ export default async function ConversationPage({
     const url = other.photo_path ? urls.get(other.photo_path) : undefined;
 
     return (
-        <div className="mx-auto max-w-2xl">
-            <Link href="/messages" className="text-sm font-medium text-emerald-700 hover:underline">
-                ← Messages
-            </Link>
-
-            <div className="mt-3 flex items-center gap-3 rounded-2xl bg-white p-3 shadow-sm ring-1 ring-gray-200">
-                <Avatar url={url} name={other.first_name} />
-                <div className="min-w-0 flex-1">
-                    <p className="font-semibold">
-                        {other.first_name}, {other.age_years}
-                        {other.verified && <span className="ml-1 text-emerald-600">✓</span>}
-                    </p>
+        <div className="flex h-[calc(100dvh-11rem)] flex-col md:h-[calc(100dvh-8rem)]">
+            <div className="shrink-0 rounded-2xl bg-white p-3 shadow-sm ring-1 ring-gray-200">
+                <div className="flex items-center gap-3">
+                    <Link
+                        href="/messages"
+                        aria-label="Retour aux discussions"
+                        className="rounded-lg px-2 py-1 text-xl text-emerald-700 hover:bg-gray-100 md:hidden"
+                    >
+                        ←
+                    </Link>
+                    <Avatar url={url} name={other.first_name} className="h-11 w-11" />
+                    <div className="min-w-0 flex-1">
+                        <p className="truncate font-semibold">
+                            {other.first_name}, {other.age_years}
+                            {other.verified && <span className="ml-1 text-emerald-600">✓</span>}
+                        </p>
+                    </div>
+                    <Link
+                        href={`/decouvrir/${other.other_id}`}
+                        className="rounded-lg bg-gray-100 px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-200"
+                    >
+                        Voir le profil
+                    </Link>
                 </div>
-                <Link
-                    href={`/decouvrir/${other.other_id}`}
-                    className="rounded-lg bg-gray-100 px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-200"
-                >
-                    Voir le profil
-                </Link>
-            </div>
 
-            <ReportBlock targetId={other.other_id} firstName={other.first_name} />
+                <details className="mt-2">
+                    <summary className="cursor-pointer text-xs text-gray-500">⋯ Signaler ou bloquer</summary>
+                    <ReportBlock targetId={other.other_id} firstName={other.first_name} />
+                </details>
+            </div>
 
             <Chat
                 requestId={id}

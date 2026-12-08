@@ -14,6 +14,7 @@ type LinkDef = {
 const BASE: LinkDef[] = [
     { href: "/tableau-de-bord", label: "Accueil", icon: "🏠" },
     { href: "/decouvrir", label: "Découvrir", icon: "🧭" },
+    { href: "/favoris", label: "Favoris", icon: "⭐" },
     { href: "/demandes", label: "Demandes", icon: "💌", badge: "requests" },
     { href: "/messages", label: "Messages", icon: "💬", badge: "messages" },
     { href: "/mon-profil", label: "Profil", icon: "👤" },
@@ -69,8 +70,8 @@ export default function NavBar({
                                 key={l.href}
                                 href={l.href}
                                 className={`flex items-center rounded-lg px-3 py-2 text-sm font-medium transition ${active(l.href)
-                                        ? "bg-emerald-100 text-emerald-800"
-                                        : "text-gray-600 hover:bg-gray-100"
+                                    ? "bg-emerald-100 text-emerald-800"
+                                    : "text-gray-600 hover:bg-gray-100"
                                     }`}
                             >
                                 {l.label}
@@ -91,7 +92,7 @@ export default function NavBar({
             </header>
 
             <nav
-                className={`fixed inset-x-0 bottom-0 z-20 grid border-t border-gray-200 bg-white md:hidden ${isAdmin ? "grid-cols-6" : "grid-cols-5"
+                className={`fixed inset-x-0 bottom-0 z-20 grid border-t border-gray-200 bg-white md:hidden ${isAdmin ? "grid-cols-7" : "grid-cols-6"
                     }`}
             >
                 {links.map((l) => (

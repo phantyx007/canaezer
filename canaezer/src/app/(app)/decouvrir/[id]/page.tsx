@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { signedPhotoUrls } from "@/lib/photos";
 import ProfileDetails, { type ProfileData } from "@/components/profile-details";
 import ContactBox from "@/components/contact-box";
+import { toggleFavorite } from "@/app/actions/favorites";
 import ReportBlock from "@/components/report-block";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -42,6 +43,10 @@ export default async function ProfilePage({
 
     const p = (Array.isArray(data) ? data[0] : null) as FullProfile | null;
     if (!p) notFound();
+
+    const { data: fav } = await supabase
+        .from("favorites").select("target_id")
+        .eq("user_id", user.id).eq("target_id", id).maybeSingle();
 
     const connected = rel?.status === "accepted";
     const mine = rel?.sender_id === user.id;
@@ -109,6 +114,14 @@ export default async function ProfilePage({
             <Link href="/decouvrir" className="text-sm font-medium text-emerald-700 hover:underline">
                 ← Retour à Découvrir
             </Link>
+
+            <form action={toggleFavorite} className="float-right">
+                <input type="hidden" name="targetId" value={id} />
+                <input type="hidden" name="favorite" value={String(!!fav)} />
+                <button className="rounded-lg bg-white px-3 py-1.5 text-sm font-semibold ring-1 ring-gray-200">
+                    {fav ? "★ Retirer des favoris" : "☆ Ajouter aux favoris"}
+                </button>
+            </form>
 
             <div className="mt-4 grid gap-8 md:grid-cols-2">
                 <div>
