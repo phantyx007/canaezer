@@ -50,7 +50,11 @@ export default function LoginForm({ lienInvalide }: { lienInvalide: boolean }) {
                         className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-gray-900 focus:border-emerald-600 focus:outline-none"
                     />
                 </div>
-
+                <p className="text-right text-sm">
+                    <Link href="/mot-de-passe-oublie" className="font-semibold text-emerald-700">
+                        Mot de passe oublié ?
+                    </Link>
+                </p>
                 {state.error && (
                     <p className="rounded-lg bg-red-50 p-3 text-sm text-red-700">
                         {state.error}

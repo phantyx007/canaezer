@@ -1,6 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { headers } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
 
 export type FormState = { error?: string; success?: string };
@@ -91,4 +92,54 @@ export async function signOut() {
     const supabase = await createClient();
     await supabase.auth.signOut();
     redirect("/connexion");
+}
+
+export async function requestPasswordReset(
+    _prev: FormState,
+    formData: FormData
+): Promise<FormState> {
+    const email = String(formData.get("email") ?? "").trim().toLowerCase();
+    if (!EMAIL_REGEX.test(email)) return { error: "Adresse email invalide." };
+
+    const supabase = await createClient();
+    const origin = (await headers()).get("origin") ?? "";
+    const { error } = await supabase.auth.resetPasswordForEmail(email, {
+        redirectTo: `${origin}/auth/confirm?next=/reinitialiser`,
+    });
+
+    if (error?.code === "over_email_send_rate_limit" || error?.code === "over_request_rate_limit") {
+        return { error: "Trop de demandes. Patiente un peu, puis réessaie." };
+    }
+
+    // Même réponse que le compte existe ou non, pour ne pas révéler qui est inscrit
+    return {
+        success: "Si un compte existe avec cette adresse, un lien de réinitialisation vient d'être envoyé. Pense à vérifier tes spams.",
+    };
+}
+
+export async function updatePassword(
+    _prev: FormState,
+    formData: FormData
+): Promise<FormState> {
+    const password = String(formData.get("password") ?? "");
+    const confirm = String(formData.get("confirm") ?? "");
+
+    if (password.length < 8) return { error: "Le mot de passe doit contenir au moins 8 caractères." };
+    if (password !== confirm) return { error: "Les deux mots de passe ne sont pas identiques." };
+
+    const supabase = await createClient();
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) return { error: "Ce lien a expiré. Demande un nouveau lien." };
+
+    const { error } = await supabase.auth.updateUser({ password });
+    if (error) {
+        return {
+            error:
+                error.code === "same_password"
+                    ? "Choisis un mot de passe différent de l'ancien."
+                    : "Impossible de changer le mot de passe. Réessaie.",
+        };
+    }
+
+    redirect("/tableau-de-bord");
 }
