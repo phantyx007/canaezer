@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import Logo from "@/components/logo";
 
 export default async function Home() {
   const supabase = await createClient();
@@ -10,7 +11,10 @@ export default async function Home() {
   return (
     <main className="min-h-screen bg-gradient-to-b from-emerald-50 to-white text-gray-900">
       <header className="mx-auto flex max-w-5xl items-center justify-between px-4 py-4">
-        <span className="text-xl font-bold text-emerald-800">CanaEzer</span>
+        <span className="flex items-center gap-2 text-xl font-bold text-emerald-800">
+          <Logo />
+          CanaEzer
+        </span>
         <Link href="/connexion" className="rounded-lg px-4 py-2 text-sm font-semibold text-emerald-800 hover:bg-emerald-100">
           Se connecter
         </Link>

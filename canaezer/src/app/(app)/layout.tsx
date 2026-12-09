@@ -12,7 +12,7 @@ export default async function AppLayout({
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) redirect("/connexion");
 
-    const [{ data: profile }, { data: counts }, { data: notifs }] = await Promise.all([
+    const [{ data: profile }, { data: counts }, { data: notifs }, { data: q }] = await Promise.all([
         supabase
             .from("profiles")
             .select("first_name, onboarding_completed, suspended, is_admin")
@@ -20,6 +20,7 @@ export default async function AppLayout({
             .single(),
         supabase.rpc("unread_counts"),
         supabase.rpc("my_notifications"),
+        supabase.rpc("quota_status"),
     ]);
 
     if (!profile) redirect("/connexion");
@@ -29,6 +30,10 @@ export default async function AppLayout({
     const c = Array.isArray(counts) ? counts[0] : null;
     const unreadNotifications = ((notifs ?? []) as { is_read: boolean }[])
         .filter((n) => !n.is_read).length;
+
+    const quota = Array.isArray(q) ? q[0] : null;
+    const quotaLimit: number = quota?.daily_limit ?? 5;
+    const quotaLeft = quotaLimit === -1 ? null : Math.max(quotaLimit - (quota?.used_today ?? 0), 0);
 
     let adminTodo = 0;
     if (profile.is_admin) {
@@ -46,6 +51,8 @@ export default async function AppLayout({
                 unreadNotifications={unreadNotifications}
                 isAdmin={!!profile.is_admin}
                 adminTodo={adminTodo}
+                quotaLeft={quotaLeft}
+                quotaLimit={quotaLimit === -1 ? 5 : quotaLimit}
             />
             <div className="mx-auto max-w-5xl px-4 pb-24 pt-6 lg:pb-10">{children}</div>
             <Coach />
