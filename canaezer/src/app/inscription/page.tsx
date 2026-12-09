@@ -3,8 +3,10 @@
 import Link from "next/link";
 import { useActionState } from "react";
 import { signUp, type FormState } from "@/app/actions/auth";
+import Logo from "@/components/logo";
 
 const initialState: FormState = {};
+const LINK = "font-semibold text-emerald-700 underline";
 
 export default function InscriptionPage() {
     const [state, formAction, pending] = useActionState(signUp, initialState);
@@ -12,6 +14,9 @@ export default function InscriptionPage() {
     return (
         <main className="flex min-h-screen items-center justify-center bg-emerald-50 p-6 text-gray-900">
             <div className="w-full max-w-md rounded-2xl bg-white p-8 shadow-lg">
+                <Link href="/" className="mx-auto mb-4 block w-fit">
+                    <Logo className="h-14 w-14" />
+                </Link>
                 <h1 className="text-center text-3xl font-bold text-emerald-800">
                     Bienvenue sur CanaEzer
                 </h1>
@@ -50,10 +55,25 @@ export default function InscriptionPage() {
                     </div>
 
                     <label className="flex items-start gap-2 rounded-lg bg-emerald-50 p-3 text-sm">
-                        <input type="checkbox" name="terms" className="mt-1" />
+                        <input type="checkbox" name="terms" required className="mt-1" />
                         <span>
-                            Je cherche sincèrement une relation sérieuse en vue du mariage, et
-                            j&apos;accepte le règlement et la politique de confidentialité.
+                            J&apos;ai <strong>lu et j&apos;accepte les{" "}
+                                <Link href="/conditions" target="_blank" className={LINK}>
+                                    conditions d&apos;utilisation
+                                </Link></strong>. J&apos;ai 18 ans ou plus et je cherche sincèrement une relation
+                            sérieuse en vue du mariage.
+                        </span>
+                    </label>
+
+                    <label className="flex items-start gap-2 rounded-lg bg-emerald-50 p-3 text-sm">
+                        <input type="checkbox" name="privacy" required className="mt-1" />
+                        <span>
+                            J&apos;ai lu la{" "}
+                            <Link href="/confidentialite" target="_blank" className={LINK}>
+                                politique de confidentialité
+                            </Link>{" "}
+                            et j&apos;accepte que mes données, y compris ma confession et ma pratique
+                            religieuse, soient utilisées pour faire fonctionner le service.
                         </span>
                     </label>
 

@@ -39,13 +39,16 @@ export async function signUp(
 ): Promise<FormState> {
     const email = String(formData.get("email") ?? "").trim().toLowerCase();
     const password = String(formData.get("password") ?? "");
-    const accepted = formData.get("terms") === "on";
+    const acceptedTerms = formData.get("terms") === "on";
+    const acceptedPrivacy = formData.get("privacy") === "on";
 
     if (!EMAIL_REGEX.test(email)) return { error: "Adresse email invalide." };
     if (password.length < 8)
         return { error: "Le mot de passe doit contenir au moins 8 caractères." };
-    if (!accepted)
-        return { error: "Tu dois accepter l'engagement pour continuer." };
+    if (!acceptedTerms)
+        return { error: "Tu dois lire et accepter les conditions d'utilisation pour continuer." };
+    if (!acceptedPrivacy)
+        return { error: "Tu dois accepter la politique de confidentialité pour continuer." };
 
     const supabase = await createClient();
     const { data, error } = await supabase.auth.signUp({ email, password });
