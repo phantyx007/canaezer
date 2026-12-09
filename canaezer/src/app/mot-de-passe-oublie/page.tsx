@@ -1,14 +1,27 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState } from "react";
+import { useState, useTransition, type FormEvent } from "react";
 import { requestPasswordReset, type FormState } from "@/app/actions/auth";
 import Logo from "@/components/logo";
 
-const initialState: FormState = {};
-
 export default function MotDePasseOubliePage() {
-    const [state, formAction, pending] = useActionState(requestPasswordReset, initialState);
+    const [result, setResult] = useState<FormState | null>(null);
+    const [pending, startTransition] = useTransition();
+
+    function onSubmit(e: FormEvent<HTMLFormElement>) {
+        e.preventDefault();
+        const formData = new FormData(e.currentTarget);
+        setResult(null);
+
+        startTransition(async () => {
+            try {
+                setResult(await requestPasswordReset({}, formData));
+            } catch {
+                setResult({ error: "Impossible de joindre le serveur. Réessaie dans un instant." });
+            }
+        });
+    }
 
     return (
         <main className="flex min-h-screen items-center justify-center bg-emerald-50 p-6 text-gray-900">
@@ -19,7 +32,7 @@ export default function MotDePasseOubliePage() {
                     Entre ton adresse email : nous t&apos;envoyons un lien pour choisir un nouveau mot de passe.
                 </p>
 
-                <form action={formAction} className="mt-6 space-y-4">
+                <form onSubmit={onSubmit} className="mt-6 space-y-4">
                     <div>
                         <label htmlFor="email" className="mb-1 block text-sm font-medium">Email</label>
                         <input
@@ -32,8 +45,15 @@ export default function MotDePasseOubliePage() {
                         />
                     </div>
 
-                    {state.error && <p className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{state.error}</p>}
-                    {state.success && <p className="rounded-lg bg-emerald-100 p-3 text-sm text-emerald-800">{state.success}</p>}
+                    {pending && (
+                        <p className="rounded-lg bg-gray-100 p-3 text-sm text-gray-700">⏳ Envoi en cours…</p>
+                    )}
+                    {result?.error && (
+                        <p className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{result.error}</p>
+                    )}
+                    {result?.success && (
+                        <p className="rounded-lg bg-emerald-100 p-3 text-sm text-emerald-800">✅ {result.success}</p>
+                    )}
 
                     <button
                         type="submit"

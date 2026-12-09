@@ -101,19 +101,36 @@ export async function requestPasswordReset(
     const email = String(formData.get("email") ?? "").trim().toLowerCase();
     if (!EMAIL_REGEX.test(email)) return { error: "Adresse email invalide." };
 
-    const supabase = await createClient();
-    const origin = (await headers()).get("origin") ?? "";
-    const { error } = await supabase.auth.resetPasswordForEmail(email, {
-        redirectTo: `${origin}/auth/confirm?next=/reinitialiser`,
-    });
+    try {
+        const supabase = await createClient();
+        const h = await headers();
+        const host = h.get("x-forwarded-host") ?? h.get("host");
+        const proto = h.get("x-forwarded-proto") ?? (host?.startsWith("localhost") ? "http" : "https");
+        const origin = h.get("origin") ?? `${proto}://${host}`;
 
-    if (error?.code === "over_email_send_rate_limit" || error?.code === "over_request_rate_limit") {
-        return { error: "Trop de demandes. Patiente un peu, puis réessaie." };
+        const { error } = await supabase.auth.resetPasswordForEmail(email, {
+            redirectTo: `${origin}/auth/confirm?next=/reinitialiser`,
+        });
+
+        if (error) {
+            // Trace visible dans le terminal (ou dans les Logs de Vercel)
+            console.error("Réinitialisation :", error.code, error.status, error.message);
+
+            if (error.code === "over_email_send_rate_limit" || error.code === "over_request_rate_limit") {
+                return { error: "Trop de demandes. Patiente un peu (environ une heure), puis réessaie." };
+            }
+            if (process.env.NODE_ENV !== "production") {
+                return { error: `Envoi impossible [${error.code ?? "?"} / ${error.status ?? "?"} : ${error.message}]` };
+            }
+        }
+    } catch (e) {
+        console.error("Réinitialisation (exception) :", e);
+        return { error: "Une erreur est survenue. Réessaie dans un instant." };
     }
 
     // Même réponse que le compte existe ou non, pour ne pas révéler qui est inscrit
     return {
-        success: "Si un compte existe avec cette adresse, un lien de réinitialisation vient d'être envoyé. Pense à vérifier tes spams.",
+        success: "Si un compte existe avec cette adresse, un e-mail avec un lien de réinitialisation vient d'être envoyé. Pense à vérifier tes spams.",
     };
 }
 

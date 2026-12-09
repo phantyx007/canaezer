@@ -1,7 +1,14 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-const PUBLIC_PREFIXES = ["/connexion", "/inscription", "/auth"];
+const PUBLIC_PREFIXES = [
+    "/connexion",
+    "/inscription",
+    "/auth",
+    "/conditions",
+    "/confidentialite",
+    "/mot-de-passe-oublie",
+];
 
 export async function updateSession(request: NextRequest) {
     let response = NextResponse.next({ request });
