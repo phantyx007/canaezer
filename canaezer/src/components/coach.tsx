@@ -1,3 +1,7 @@
+"use client";
+
+import { usePathname } from "next/navigation";
+
 const TIPS = [
     {
         q: "Comment améliorer mon profil ?",
@@ -22,6 +26,9 @@ const TIPS = [
 ];
 
 export default function Coach() {
+    const pathname = usePathname();
+    if (pathname.startsWith("/messages")) return null;
+
     return (
         <details className="fixed bottom-20 right-4 z-30 flex flex-col items-end lg:bottom-4">
             <summary className="ml-auto w-fit cursor-pointer list-none rounded-full bg-emerald-700 px-4 py-3 font-semibold text-white shadow-lg">

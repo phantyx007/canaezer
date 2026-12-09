@@ -7,10 +7,26 @@ import {
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 
-export type Msg = { id: string; sender_id: string; body: string; created_at: string };
+export type Msg = {
+    id: string;
+    sender_id: string;
+    body: string;
+    created_at: string;
+    read_at?: string | null;
+};
 
 export const CHAT_PAGE = 40;
-const COLS = "id, sender_id, body, created_at";
+const COLS = "id, sender_id, body, created_at, read_at";
+
+function dayLabel(iso: string) {
+    const d = new Date(iso);
+    const today = new Date();
+    const yesterday = new Date();
+    yesterday.setDate(today.getDate() - 1);
+    if (d.toDateString() === today.toDateString()) return "Aujourd'hui";
+    if (d.toDateString() === yesterday.toDateString()) return "Hier";
+    return d.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
+}
 
 export default function Chat({
     requestId,
@@ -35,6 +51,7 @@ export default function Chat({
     const [error, setError] = useState("");
     const listRef = useRef<HTMLDivElement>(null);
     const lastId = messages[messages.length - 1]?.id;
+    const lastMine = [...messages].reverse().find((m) => m.sender_id === userId);
 
     // Défilement vers le dernier message
     useEffect(() => {
@@ -49,18 +66,13 @@ export default function Chat({
             .then(() => router.refresh());
     }, [supabase, requestId, router]);
 
-    // Messages reçus en temps réel
+    // Messages reçus et accusés de lecture en temps réel
     useEffect(() => {
         const channel = supabase
             .channel(`conv-${requestId}`)
             .on(
                 "postgres_changes",
-                {
-                    event: "INSERT",
-                    schema: "public",
-                    table: "messages",
-                    filter: `request_id=eq.${requestId}`,
-                },
+                { event: "INSERT", schema: "public", table: "messages", filter: `request_id=eq.${requestId}` },
                 (payload) => {
                     const m = payload.new as Msg;
                     setMessages((prev) => (prev.some((x) => x.id === m.id) ? prev : [...prev, m]));
@@ -69,6 +81,14 @@ export default function Chat({
                             .rpc("mark_conversation_read", { p_request: requestId })
                             .then(() => router.refresh());
                     }
+                }
+            )
+            .on(
+                "postgres_changes",
+                { event: "UPDATE", schema: "public", table: "messages", filter: `request_id=eq.${requestId}` },
+                (payload) => {
+                    const m = payload.new as Msg;
+                    setMessages((prev) => prev.map((x) => (x.id === m.id ? { ...x, read_at: m.read_at } : x)));
                 }
             )
             .subscribe();
@@ -150,33 +170,43 @@ export default function Chat({
                 {messages.length === 0 && (
                     <div className="py-10 text-center text-sm text-gray-500">
                         <div className="text-3xl">👋</div>
-                        <p className="mt-2">
-                            Commence par saluer {otherName} avec respect et bienveillance.
-                        </p>
+                        <p className="mt-2">Commence par saluer {otherName} avec respect et bienveillance.</p>
                     </div>
                 )}
 
-                {messages.map((m) => {
+                {messages.map((m, i) => {
                     const mine = m.sender_id === userId;
+                    const newDay =
+                        i === 0 || new Date(m.created_at).toDateString() !== new Date(messages[i - 1].created_at).toDateString();
                     return (
-                        <div key={m.id} className={`flex ${mine ? "justify-end" : "justify-start"}`}>
-                            <div
-                                className={`max-w-[80%] rounded-2xl px-3 py-2 text-sm ${mine
+                        <div key={m.id}>
+                            {newDay && (
+                                <p suppressHydrationWarning className="my-3 text-center text-xs font-medium text-gray-400">
+                                    {dayLabel(m.created_at)}
+                                </p>
+                            )}
+                            <div className={`flex ${mine ? "justify-end" : "justify-start"}`}>
+                                <div
+                                    className={`max-w-[80%] rounded-2xl px-3 py-2 text-sm ${mine
                                         ? "rounded-br-sm bg-emerald-700 text-white"
                                         : "rounded-bl-sm bg-gray-100 text-gray-900"
-                                    }`}
-                            >
-                                <p className="whitespace-pre-wrap break-words">{m.body}</p>
-                                <p
-                                    suppressHydrationWarning
-                                    className={`mt-1 text-right text-[10px] ${mine ? "text-emerald-100" : "text-gray-500"}`}
+                                        }`}
                                 >
-                                    {new Date(m.created_at).toLocaleTimeString("fr-FR", {
-                                        hour: "2-digit",
-                                        minute: "2-digit",
-                                    })}
-                                </p>
+                                    <p className="whitespace-pre-wrap break-words">{m.body}</p>
+                                    <p
+                                        suppressHydrationWarning
+                                        className={`mt-1 text-right text-[10px] ${mine ? "text-emerald-100" : "text-gray-500"}`}
+                                    >
+                                        {new Date(m.created_at).toLocaleTimeString("fr-FR", {
+                                            hour: "2-digit",
+                                            minute: "2-digit",
+                                        })}
+                                    </p>
+                                </div>
                             </div>
+                            {mine && m.id === lastMine?.id && m.read_at && (
+                                <p className="mt-0.5 text-right text-[10px] text-emerald-700">✓ Vu</p>
+                            )}
                         </div>
                     );
                 })}

@@ -2,8 +2,9 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { signedPhotoUrls } from "@/lib/photos";
+import { CHAT_PAGE } from "@/lib/chat";
 import Avatar from "@/components/avatar";
-import Chat, { CHAT_PAGE, type Msg } from "@/components/chat";
+import Chat, { type Msg } from "@/components/chat";
 import ReportBlock from "@/components/report-block";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -29,11 +30,11 @@ export default async function ConversationPage({
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) redirect("/connexion");
 
-    const [{ data: conv }, { data: rows }] = await Promise.all([
+    const [{ data: conv }, { data: rows, error: loadError }] = await Promise.all([
         supabase.rpc("get_conversation", { p_request: id }),
         supabase
             .from("messages")
-            .select("id, sender_id, body, created_at")
+            .select("id, sender_id, body, created_at, read_at")
             .eq("request_id", id)
             .order("created_at", { ascending: false })
             .limit(CHAT_PAGE + 1),
@@ -79,7 +80,15 @@ export default async function ConversationPage({
                 </details>
             </div>
 
+            {loadError && (
+                <p className="mt-3 rounded-xl bg-red-50 p-3 text-sm text-red-700">
+                    Impossible de charger l&apos;historique de la conversation. Recharge la page.
+                    <span className="mt-1 block text-xs text-red-500">{loadError.message}</span>
+                </p>
+            )}
+
             <Chat
+                key={id}
                 requestId={id}
                 userId={user.id}
                 otherName={other.first_name}
