@@ -32,7 +32,7 @@ export default function Coach() {
     return (
         <details className="fixed bottom-20 right-4 z-30 flex flex-col items-end lg:bottom-4">
             <summary className="ml-auto w-fit cursor-pointer list-none rounded-full bg-emerald-700 px-4 py-3 font-semibold text-white shadow-lg">
-                💬 Coach
+                💬<span className="hidden sm:inline"> Coach</span>
             </summary>
             <div className="mt-2 max-h-[60vh] w-72 overflow-y-auto rounded-2xl bg-white p-3 shadow-xl ring-1 ring-gray-200">
                 {TIPS.map((t) => (

@@ -61,23 +61,25 @@ export default function NavBar({
                 : l.badge === "notifs" ? (pathname === "/notifications" ? 0 : unreadNotifications)
                     : l.badge === "admin" ? adminTodo : 0;
 
-    const Item = ({ l, tone = "" }: { l: LinkDef; tone?: string }) => {
+    // compact = icône seule sur téléphone, avec le texte dès que la place le permet
+    const Item = ({ l, tone = "", compact = false }: { l: LinkDef; tone?: string; compact?: boolean }) => {
         const n = count(l);
         return (
             <Link
                 href={l.href}
-                className={`relative flex min-w-[64px] flex-col items-center gap-0.5 rounded-xl px-2.5 py-1.5 text-[11px] font-medium transition ${active(l.href) ? "bg-emerald-50 text-emerald-700" : tone || "text-gray-600 hover:bg-gray-50"
-                    }`}
+                aria-label={l.label}
+                className={`relative flex flex-col items-center gap-0.5 rounded-xl px-2.5 py-1.5 text-[11px] font-medium transition ${compact ? "min-w-[40px] sm:min-w-[64px]" : "min-w-[64px]"
+                    } ${active(l.href) ? "bg-emerald-50 text-emerald-700" : tone || "text-gray-600 hover:bg-gray-50"}`}
             >
                 <l.Icon size={20} />
-                {l.label}
+                <span className={compact ? "hidden sm:inline" : ""}>{l.label}</span>
                 {l.href === "/visiteurs" && !isPremium && (
                     <span className="absolute right-1.5 top-0.5 rounded-full bg-amber-400 p-0.5 text-white">
                         <Crown size={10} />
                     </span>
                 )}
                 {n > 0 && (
-                    <span className="absolute right-2 top-0.5 min-w-[16px] rounded-full bg-red-500 px-1 text-center text-[9px] font-bold leading-4 text-white">
+                    <span className="absolute right-1 top-0.5 min-w-[16px] rounded-full bg-red-500 px-1 text-center text-[9px] font-bold leading-4 text-white">
                         {n > 9 ? "9+" : n}
                     </span>
                 )}
@@ -91,10 +93,10 @@ export default function NavBar({
     return (
         <>
             <header className="sticky top-0 z-20 border-b border-gray-200 bg-white/95 backdrop-blur">
-                <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-4">
+                <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-1 px-3 sm:px-4">
                     <Link href="/tableau-de-bord" className="flex shrink-0 items-center gap-2 text-xl font-bold text-emerald-800">
                         <Logo />
-                        CanaEzer
+                        <span className="hidden min-[420px]:inline">CanaEzer</span>
                     </Link>
 
                     <nav className="hidden items-center gap-1 lg:flex">
@@ -103,10 +105,13 @@ export default function NavBar({
                         {isAdmin && <Item l={ADMIN} />}
                     </nav>
 
-                    <div className="flex items-center gap-1">
-                        <span className="hidden lg:block"><Item l={BOOST} tone="text-emerald-700 hover:bg-emerald-50" /></span>
+                    <div className="flex items-center gap-0.5">
+                        <span className="lg:hidden">
+                            <Item l={PREMIUM} tone="text-amber-600 hover:bg-amber-50" compact />
+                        </span>
+                        <Item l={BOOST} tone="text-emerald-700 hover:bg-emerald-50" compact />
                         <span className="hidden sm:block"><Item l={MESSAGES} /></span>
-                        <Item l={NOTIFS} />
+                        <Item l={NOTIFS} compact />
 
                         <div className="relative ml-1 border-l border-gray-200 pl-2">
                             <button
@@ -130,8 +135,6 @@ export default function NavBar({
                                         <Link href="/mon-profil" onClick={close} className={menuLink}><User size={18} /> Mon profil</Link>
                                         <Link href="/parametres" onClick={close} className={menuLink}><Settings size={18} /> Paramètres</Link>
                                         <Link href="/parametres" onClick={close} className={menuLink}><Camera size={18} /> Flouter mes photos</Link>
-                                        <Link href="/boost" onClick={close} className={`${menuLink} lg:hidden`}><Rocket size={18} /> Boost</Link>
-                                        <Link href="/premium" onClick={close} className={`${menuLink} text-amber-700 lg:hidden`}><Crown size={18} /> Premium</Link>
                                         <Link href="/messages" onClick={close} className={`${menuLink} sm:hidden`}><MessageCircle size={18} /> Messages</Link>
                                         <div className="mt-1 border-t border-gray-100 pt-1">
                                             <Link href="/aide" onClick={close} className={menuLink}><HelpCircle size={18} /> Aide &amp; FAQ</Link>

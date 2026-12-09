@@ -24,16 +24,18 @@ export default async function VisiteursPage() {
                 {total} {total > 1 ? "personnes ont" : "personne a"} consulté ton profil
             </p>
 
-            {!isPremium && total > 0 && (
+            {!isPremium && (
                 <div className="mt-6 rounded-2xl bg-gradient-to-br from-amber-50 to-white p-8 text-center ring-1 ring-amber-200">
                     <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-amber-100 text-amber-600">
                         <Lock size={26} />
                     </span>
                     <p className="mt-4 text-lg font-bold">
-                        {total} {total > 1 ? "personnes ont" : "personne a"} vu ton profil
+                        {total > 0
+                            ? `${total} ${total > 1 ? "personnes ont" : "personne a"} vu ton profil`
+                            : "Découvre qui visite ton profil"}
                     </p>
                     <p className="mt-1 text-sm text-gray-600">
-                        Passe Premium pour découvrir qui s&apos;intéresse à toi.
+                        La liste des visiteurs est réservée aux membres Premium.
                     </p>
                     <Link
                         href="/premium"
@@ -44,7 +46,7 @@ export default async function VisiteursPage() {
                 </div>
             )}
 
-            {total === 0 && (
+            {isPremium && total === 0 && (
                 <div className="mt-6 rounded-2xl bg-white p-10 text-center ring-1 ring-gray-200">
                     <p className="text-gray-600">Pas encore de visiteurs. Complète ton profil pour te faire remarquer.</p>
                     <Link href="/mon-profil" className="mt-4 inline-block font-semibold text-emerald-700">
