@@ -83,6 +83,9 @@ export async function signIn(
     const supabase = await createClient();
     const { error } = await supabase.auth.signInWithPassword({ email, password });
 
+    if (error?.code === "over_request_rate_limit") {
+        return { error: "Trop de tentatives. Patiente quelques minutes avant de réessayer." };
+    }
     if (error) {
         if (error.code === "email_not_confirmed")
             return { error: "Confirme d'abord ton email grâce au lien reçu." };
