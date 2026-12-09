@@ -53,6 +53,7 @@ export default async function AppLayout({
                 adminTodo={adminTodo}
                 quotaLeft={quotaLeft}
                 quotaLimit={quotaLimit === -1 ? 5 : quotaLimit}
+                isPremium={quotaLimit === -1}
             />
             <div className="mx-auto max-w-5xl px-4 pb-24 pt-6 lg:pb-10">{children}</div>
             <Coach />

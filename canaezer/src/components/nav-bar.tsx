@@ -40,6 +40,7 @@ export default function NavBar({
     adminTodo,
     quotaLeft,
     quotaLimit,
+    isPremium,
 }: {
     firstName: string;
     pendingRequests: number;
@@ -49,6 +50,7 @@ export default function NavBar({
     adminTodo: number;
     quotaLeft: number | null;
     quotaLimit: number;
+    isPremium: boolean;
 }) {
     const pathname = usePathname();
     const [open, setOpen] = useState(false);
@@ -69,6 +71,11 @@ export default function NavBar({
             >
                 <l.Icon size={20} />
                 {l.label}
+                {l.href === "/visiteurs" && !isPremium && (
+                    <span className="absolute right-1.5 top-0.5 rounded-full bg-amber-400 p-0.5 text-white">
+                        <Crown size={10} />
+                    </span>
+                )}
                 {n > 0 && (
                     <span className="absolute right-2 top-0.5 min-w-[16px] rounded-full bg-red-500 px-1 text-center text-[9px] font-bold leading-4 text-white">
                         {n > 9 ? "9+" : n}
@@ -151,6 +158,11 @@ export default function NavBar({
                         >
                             <l.Icon size={20} />
                             {l.label}
+                            {l.href === "/visiteurs" && !isPremium && (
+                                <span className="absolute right-3 top-1 rounded-full bg-amber-400 p-0.5 text-white">
+                                    <Crown size={10} />
+                                </span>
+                            )}
                             {n > 0 && (
                                 <span className="absolute right-3 top-1 min-w-[16px] rounded-full bg-red-500 px-1 text-center text-[9px] font-bold leading-4 text-white">
                                     {n > 9 ? "9+" : n}
