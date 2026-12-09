@@ -1,6 +1,8 @@
 import type { EmailOtpType } from "@supabase/supabase-js";
 import { NextResponse, type NextRequest } from "next/server";
+import { cookies } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
+import { OB_COOKIE, OB_OPTIONS } from "@/lib/ob-cookie";
 
 export async function GET(request: NextRequest) {
     const { searchParams, origin } = new URL(request.url);
@@ -17,13 +19,17 @@ export async function GET(request: NextRequest) {
     // Lien standard de Supabase (modèle par défaut)
     if (code) {
         const { error } = await supabase.auth.exchangeCodeForSession(code);
-        if (!error) return NextResponse.redirect(`${origin}${next}`);
+        if (!error) {
+            (await cookies()).set(OB_COOKIE, "1", OB_OPTIONS);
+            return NextResponse.redirect(`${origin}${next}`);
+        }
     }
 
-    // Lien personnalisé (modèle modifié, après avoir branché un SMTP)
+    // Lien personnalisé (modèles d'e-mail modifiés)
     if (token_hash && type) {
         const { error } = await supabase.auth.verifyOtp({ type, token_hash });
         if (!error) {
+            (await cookies()).set(OB_COOKIE, "1", OB_OPTIONS);
             const target = type === "recovery" ? "/reinitialiser" : next;
             return NextResponse.redirect(`${origin}${target}`);
         }

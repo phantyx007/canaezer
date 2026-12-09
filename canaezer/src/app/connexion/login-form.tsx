@@ -35,6 +35,12 @@ export default function LoginForm({ lienInvalide }: { lienInvalide: boolean }) {
                     <input id="password" name="password" type="password" required autoComplete="current-password" className={INPUT} />
                 </div>
 
+                <p className="text-right text-sm">
+                    <Link href="/mot-de-passe-oublie" className="font-semibold text-emerald-700">
+                        Mot de passe oublié ?
+                    </Link>
+                </p>
+
                 {state.error && (
                     <p className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{state.error}</p>
                 )}

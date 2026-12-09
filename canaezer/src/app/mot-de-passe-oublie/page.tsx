@@ -40,7 +40,7 @@ export default function MotDePasseOubliePage() {
                             name="email"
                             type="email"
                             required
-                            autoComplete="email"
+                            autoComplete="username"
                             className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-gray-900 focus:border-emerald-600 focus:outline-none"
                         />
                     </div>
