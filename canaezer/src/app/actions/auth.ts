@@ -1,8 +1,9 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { headers } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
+import { OB_COOKIE, OB_OPTIONS } from "@/lib/ob-cookie";
 
 export type FormState = { error?: string; success?: string };
 
@@ -26,7 +27,6 @@ function signUpError(code: string | undefined, status: number | undefined, messa
             return "Adresse email ou mot de passe invalide.";
         default: {
             const base = "Inscription impossible. Réessaie dans un instant.";
-            // En développement, on affiche la cause technique pour t'aider à la corriger
             return process.env.NODE_ENV !== "production"
                 ? `${base} [${code ?? "?"} / ${status ?? "?"} : ${message}]`
                 : base;
@@ -55,10 +55,14 @@ export async function signUp(
     const { data, error } = await supabase.auth.signUp({ email, password });
 
     if (error) {
+        console.error("Inscription :", error.code, error.status, error.message);
         return { error: signUpError(error.code, error.status, error.message) };
     }
 
-    if (data.session) redirect("/onboarding");
+    if (data.session) {
+        (await cookies()).set(OB_COOKIE, "1", OB_OPTIONS);
+        redirect("/onboarding");
+    }
 
     return {
         success:
@@ -85,6 +89,7 @@ export async function signIn(
         return { error: "Email ou mot de passe incorrect." };
     }
 
+    (await cookies()).set(OB_COOKIE, "1", OB_OPTIONS);
     redirect("/tableau-de-bord");
 }
 
@@ -113,9 +118,7 @@ export async function requestPasswordReset(
         });
 
         if (error) {
-            // Trace visible dans le terminal (ou dans les Logs de Vercel)
             console.error("Réinitialisation :", error.code, error.status, error.message);
-
             if (error.code === "over_email_send_rate_limit" || error.code === "over_request_rate_limit") {
                 return { error: "Trop de demandes. Patiente un peu (environ une heure), puis réessaie." };
             }
@@ -128,7 +131,6 @@ export async function requestPasswordReset(
         return { error: "Une erreur est survenue. Réessaie dans un instant." };
     }
 
-    // Même réponse que le compte existe ou non, pour ne pas révéler qui est inscrit
     return {
         success: "Si un compte existe avec cette adresse, un e-mail avec un lien de réinitialisation vient d'être envoyé. Pense à vérifier tes spams.",
     };

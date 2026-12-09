@@ -1,6 +1,8 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import Wizard, { type InitialData } from "./wizard";
+import { cookies } from "next/headers";
+import { OB_COOKIE } from "@/lib/ob-cookie";
 
 export default async function OnboardingPage() {
     const supabase = await createClient();
@@ -15,6 +17,8 @@ export default async function OnboardingPage() {
 
     if (!p) redirect("/connexion");
     if (p.onboarding_completed) redirect("/tableau-de-bord");
+    // Inscription reprise après fermeture du navigateur : on annule
+    if (!(await cookies()).has(OB_COOKIE)) redirect("/auth/reprise");
 
     const [year = "", month = "", day = ""] = (p.birth_date ?? "").split("-");
 

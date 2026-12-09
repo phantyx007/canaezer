@@ -9,6 +9,7 @@ import {
     DISCOVERY, EDUCATION, GENDERS, MARITAL, MARRIAGE_VALUES, PRACTICE, RESIDENCE,
     TRAITS,
 } from "@/lib/onboarding/options";
+import BrandIcon from "@/components/brand-icon";
 
 export type InitialData = {
     first_name: string; discovery_source: string; gender: string;
@@ -40,8 +41,8 @@ function Choice({
             onClick={onClick}
             disabled={disabled}
             className={`rounded-xl border-2 px-4 py-3 text-left text-sm font-medium transition disabled:opacity-50 ${selected
-                    ? "border-emerald-600 bg-emerald-100 text-emerald-900"
-                    : "border-gray-200 bg-white text-gray-700 hover:border-emerald-300"
+                ? "border-emerald-600 bg-emerald-100 text-emerald-900"
+                : "border-gray-200 bg-white text-gray-700 hover:border-emerald-300"
                 }`}
         >
             {children}
@@ -220,14 +221,15 @@ export default function Wizard({
                                     selected={d.discovery_source === o.value}
                                     onClick={() => set("discovery_source", o.value)}
                                 >
-                                    {o.emoji} {o.label}
+                                    <span className="flex items-center gap-2">
+                                        <BrandIcon name={o.value} /> {o.label}
+                                    </span>
                                 </Choice>
                             ))}
                         </div>
                     </section>
                 )}
 
-                {/* ÉTAPE 2 */}
                 {step === 2 && (
                     <section>
                         <h1 className="text-center text-2xl font-bold">Je suis... 👋</h1>
@@ -242,8 +244,8 @@ export default function Wizard({
                                     disabled={genderLocked}
                                     onClick={() => set("gender", o.value)}
                                     className={`rounded-2xl border-2 p-6 text-center transition disabled:cursor-not-allowed ${d.gender === o.value
-                                            ? "border-emerald-600 bg-emerald-100"
-                                            : "border-gray-200 bg-white hover:border-emerald-300"
+                                        ? "border-emerald-600 bg-emerald-100"
+                                        : "border-gray-200 bg-white hover:border-emerald-300"
                                         } ${genderLocked && d.gender !== o.value ? "opacity-40" : ""}`}
                                 >
                                     <div className="text-4xl">{o.emoji}</div>
