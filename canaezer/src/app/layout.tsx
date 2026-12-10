@@ -13,8 +13,9 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "CanaEzer : rencontres chrétiennes sérieuses",
-  description: "Des profils de chrétiens qui cherchent une relation en vue du mariage.",
+  title: "CanaEzer - Rencontres chrétiennes sérieuses pour le mariage",
+  description:
+    "CanaEzer est le site de rencontre pour chrétiens d'Afrique et de la diaspora qui cherchent une relation sérieuse en vue du mariage, dans la foi et le respect.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
