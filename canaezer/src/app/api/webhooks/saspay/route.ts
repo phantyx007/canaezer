@@ -15,7 +15,7 @@ function isValidSignature(rawBody: string, signature: string, timestamp: string,
     return a.length === b.length && crypto.timingSafeEqual(a, b);
 }
 
-// Permet à SasPay de vérifier que l'adresse répond, avant de créer le webhook
+// Vérification de disponibilité par SasPay avant la création du webhook
 export async function GET() {
     return NextResponse.json({ status: "ok" });
 }
@@ -26,15 +26,19 @@ export async function POST(request: NextRequest) {
     const timestamp = request.headers.get("x-webhook-timestamp") ?? "";
     const secret = process.env.SASPAY_WEBHOOK_SECRET ?? "";
 
+    // On répond toujours 200 : SasPay considère ainsi l'adresse comme "en ligne"
+    // et ne désactive jamais le webhook après un test. Le traitement réel
+    // n'a lieu que si la signature est valide.
     if (!secret || !isValidSignature(rawBody, signature, timestamp, secret)) {
-        return NextResponse.json({ error: "signature invalide" }, { status: 401 });
+        console.error("Webhook SasPay : signature absente ou invalide");
+        return NextResponse.json({ status: "ignored" });
     }
 
     let payload: { event?: string; data?: { id?: string } };
     try {
         payload = JSON.parse(rawBody);
     } catch {
-        return NextResponse.json({ error: "corps invalide" }, { status: 400 });
+        return NextResponse.json({ status: "ignored" });
     }
 
     if (payload.event !== "transaction.success" || !payload.data?.id) {
