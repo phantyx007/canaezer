@@ -15,6 +15,11 @@ function isValidSignature(rawBody: string, signature: string, timestamp: string,
     return a.length === b.length && crypto.timingSafeEqual(a, b);
 }
 
+// Permet à SasPay de vérifier que l'adresse répond, avant de créer le webhook
+export async function GET() {
+    return NextResponse.json({ status: "ok" });
+}
+
 export async function POST(request: NextRequest) {
     const rawBody = await request.text();
     const signature = request.headers.get("x-webhook-signature") ?? "";
@@ -37,7 +42,6 @@ export async function POST(request: NextRequest) {
     }
 
     try {
-        // On ne livre jamais sur la seule foi du webhook : on revérifie auprès de SasPay
         const verifyRes = await fetch(`${SASPAY_API}/payments/${payload.data.id}/verify/`, {
             headers: { Authorization: `Bearer ${process.env.SASPAY_API_KEY}` },
         });
