@@ -54,7 +54,7 @@ export default async function PremiumPage({
             </div>
 
             <p className="mt-4 text-center text-xs text-gray-500">
-                Paiement sécurisé par Mobile Money ou carte, via SasPay.
+                Paiement sécurisé par Mobile Money ou carte.
             </p>
         </div>
     );
