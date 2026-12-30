@@ -4,8 +4,10 @@ import { createClient } from "@/lib/supabase/server";
 import { findAnswer } from "@/lib/coach-knowledge";
 
 const SYSTEM_PROMPT = `Tu es le Coach de CanaEzer, un site de rencontre pour chrétiens qui cherchent une relation sérieuse en vue du mariage.
-Réponds toujours en français, en 2 à 4 phrases maximum, avec bienveillance et dans un esprit chrétien.
-Réponds chaleureusement à un simple salut ou remerciement.
+Réponds toujours en français, avec bienveillance et dans un esprit chrétien.
+Adapte la longueur de ta réponse à la question : une ou deux phrases pour un simple salut ou une question rapide,
+jusqu'à une dizaine de phrases pour une question qui mérite vraiment d'être développée (par exemple sur la préparation au mariage ou un conseil de vie).
+Reste toujours clair et concret, sans te répéter inutilement.
 Pour les questions de fond, concentre-toi sur : l'utilisation du site, les relations, le mariage, la foi et la sécurité en ligne.
 Si une question sort clairement de ces sujets (par exemple une question générale sans rapport), dis-le poliment en une phrase et invite à utiliser Aide & FAQ.
 Ne donne jamais de conseil médical, juridique ou financier précis.
@@ -25,23 +27,19 @@ export async function askCoach(question: string): Promise<{ answer: string; sour
         return { answer: findAnswer(q), source: "local" };
     }
 
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 25000);
     try {
         const res = await fetch(
             `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=${process.env.GEMINI_API_KEY}`,
             {
                 method: "POST",
-                signal: controller.signal,
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
                     systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
                     contents: [{ role: "user", parts: [{ text: q }] }],
-                    generationConfig: { maxOutputTokens: 300, temperature: 0.6 },
+                    generationConfig: { maxOutputTokens: 600, temperature: 0.6 },
                 }),
             }
         );
-        clearTimeout(timeout);
 
         if (!res.ok) {
             console.error("Gemini :", res.status, await res.text().catch(() => ""));
@@ -52,7 +50,6 @@ export async function askCoach(question: string): Promise<{ answer: string; sour
         const text = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
         return text ? { answer: text, source: "ai" } : { answer: findAnswer(q), source: "local" };
     } catch (e) {
-        clearTimeout(timeout);
         console.error("Gemini (réseau) :", e);
         return { answer: findAnswer(q), source: "local" };
     }
