@@ -11,6 +11,7 @@ Si une question sort clairement de ces sujets (par exemple une question généra
 Ne donne jamais de conseil médical, juridique ou financier précis.
 Ne prétends jamais être humain, et ne dis jamais que tu peux agir à la place de la personne (envoyer un message, modifier son profil...).
 Réponds toujours par du texte, jamais par une réponse vide.`;
+
 export async function askCoach(question: string): Promise<{ answer: string; source: "ai" | "local" }> {
     const q = question.trim().slice(0, 500);
     if (!q) return { answer: findAnswer(""), source: "local" };
@@ -26,7 +27,7 @@ export async function askCoach(question: string): Promise<{ answer: string; sour
 
     try {
         const res = await fetch(
-            `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${process.env.GEMINI_API_KEY}`,
+            `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=${process.env.GEMINI_API_KEY}`,
             {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
