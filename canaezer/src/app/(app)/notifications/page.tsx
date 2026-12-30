@@ -3,14 +3,14 @@ import { createClient } from "@/lib/supabase/server";
 
 type Notif = {
     id: string;
-    kind: "favorite" | "request" | "accepted";
-    actor_id: string;
+    kind: string;
+    actor_id: string | null;
     actor_name: string;
     created_at: string;
     is_read: boolean;
 };
 
-const TEXTS = {
+const TEXTS: Record<string, { icon: string; text: string }> = {
     favorite: { icon: "⭐", text: "t'a ajouté en favori" },
     request: { icon: "💌", text: "t'a envoyé une demande" },
     accepted: { icon: "✅", text: "a accepté ta demande" },
@@ -22,13 +22,13 @@ export default async function NotificationsPage() {
     if (error) console.error("Notifications :", error.message);
     const list = (data ?? []) as Notif[];
 
-    // Après la lecture, on marque tout comme lu
     await supabase.rpc("read_notifications");
 
     const href = (n: Notif) =>
-        n.kind === "request" ? "/demandes"
-            : n.kind === "accepted" ? "/messages"
-                : "/favoris?onglet=qui-m-aime";
+        n.kind.startsWith("announcement:") ? "/notifications"
+            : n.kind === "request" ? "/demandes"
+                : n.kind === "accepted" ? "/messages"
+                    : "/favoris?onglet=qui-m-aime";
 
     return (
         <div>
@@ -40,22 +40,26 @@ export default async function NotificationsPage() {
                 </p>
             ) : (
                 <ul className="mt-4 space-y-2">
-                    {list.map((n) => (
-                        <li key={n.id}>
-                            <Link
-                                href={href(n)}
-                                className={`flex items-center gap-3 rounded-2xl p-4 ring-1 ring-gray-200 ${n.is_read ? "bg-white" : "bg-emerald-50"}`}
-                            >
-                                <span className="text-2xl">{TEXTS[n.kind].icon}</span>
-                                <span>
-                                    <strong>{n.actor_name}</strong> {TEXTS[n.kind].text}
-                                    <span className="block text-xs text-gray-500">
-                                        {new Date(n.created_at).toLocaleDateString("fr-FR")}
+                    {list.map((n) => {
+                        const isAnnouncement = n.kind.startsWith("announcement:");
+                        const info = TEXTS[n.kind] ?? { icon: "📢", text: "" };
+                        return (
+                            <li key={n.id}>
+                                <Link
+                                    href={href(n)}
+                                    className={`flex items-center gap-3 rounded-2xl p-4 ring-1 ring-gray-200 ${n.is_read ? "bg-white" : "bg-emerald-50"}`}
+                                >
+                                    <span className="text-2xl">{isAnnouncement ? "📢" : info.icon}</span>
+                                    <span>
+                                        <strong>{n.actor_name}</strong> {isAnnouncement ? "a publié une annonce" : info.text}
+                                        <span className="block text-xs text-gray-500">
+                                            {new Date(n.created_at).toLocaleDateString("fr-FR")}
+                                        </span>
                                     </span>
-                                </span>
-                            </Link>
-                        </li>
-                    ))}
+                                </Link>
+                            </li>
+                        );
+                    })}
                 </ul>
             )}
         </div>
