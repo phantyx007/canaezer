@@ -48,7 +48,11 @@ export default function Coach() {
             {open && (
                 <div className="mb-2 flex h-96 w-80 max-w-[90vw] flex-col rounded-2xl bg-white shadow-xl ring-1 ring-gray-200">
                     <div className="flex items-center justify-between rounded-t-2xl bg-emerald-700 px-4 py-3 text-white">
-                        <span className="font-semibold">💬 Coach</span>
+                        <span className="flex items-center gap-2 font-semibold">
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img src="/coach-homme.png" alt="" className="h-7 w-7 rounded-full" />
+                            Coach
+                        </span>
                         <button onClick={() => setOpen(false)} aria-label="Fermer" className="text-lg">✕</button>
                     </div>
 
@@ -111,9 +115,12 @@ export default function Coach() {
 
             <button
                 onClick={() => setOpen(!open)}
-                className="w-fit rounded-full bg-emerald-700 px-4 py-3 font-semibold text-white shadow-lg"
+                aria-label="Ouvrir le Coach"
+                className="flex items-center gap-2 rounded-full bg-emerald-700 py-2 pl-2 pr-4 font-semibold text-white shadow-lg"
             >
-                💬<span className="hidden sm:inline"> Coach</span>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/coach-homme.png" alt="" className="h-8 w-8 rounded-full" />
+                <span className="hidden sm:inline">Coach</span>
             </button>
         </div>
     );
