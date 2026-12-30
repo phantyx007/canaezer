@@ -25,7 +25,7 @@ export default async function NotificationsPage() {
     await supabase.rpc("read_notifications");
 
     const href = (n: Notif) =>
-        n.kind.startsWith("announcement:") ? "/notifications"
+        n.kind.startsWith("announcement:") ? `/notifications/${n.kind.split(":")[1]}`
             : n.kind === "request" ? "/demandes"
                 : n.kind === "accepted" ? "/messages"
                     : "/favoris?onglet=qui-m-aime";
@@ -53,7 +53,10 @@ export default async function NotificationsPage() {
                                     <span>
                                         <strong>{n.actor_name}</strong> {isAnnouncement ? "a publié une annonce" : info.text}
                                         <span className="block text-xs text-gray-500">
-                                            {new Date(n.created_at).toLocaleDateString("fr-FR")}
+                                            {new Date(n.created_at).toLocaleString("fr-FR", {
+                                                day: "numeric", month: "long",
+                                                hour: "2-digit", minute: "2-digit",
+                                            })}
                                         </span>
                                     </span>
                                 </Link>
