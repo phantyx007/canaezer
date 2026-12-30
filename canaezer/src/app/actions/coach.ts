@@ -25,19 +25,24 @@ export async function askCoach(question: string): Promise<{ answer: string; sour
         return { answer: findAnswer(q), source: "local" };
     }
 
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 8000);
+
     try {
         const res = await fetch(
             `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=${process.env.GEMINI_API_KEY}`,
             {
                 method: "POST",
+                signal: controller.signal,
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
                     systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
                     contents: [{ role: "user", parts: [{ text: q }] }],
-                    generationConfig: { maxOutputTokens: 200, temperature: 0.6 },
+                    generationConfig: { maxOutputTokens: 300, temperature: 0.6 },
                 }),
             }
         );
+        clearTimeout(timeout);
 
         if (!res.ok) {
             console.error("Gemini :", res.status, await res.text().catch(() => ""));
@@ -48,6 +53,7 @@ export async function askCoach(question: string): Promise<{ answer: string; sour
         const text = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
         return text ? { answer: text, source: "ai" } : { answer: findAnswer(q), source: "local" };
     } catch (e) {
+        clearTimeout(timeout);
         console.error("Gemini (réseau) :", e);
         return { answer: findAnswer(q), source: "local" };
     }
