@@ -26,8 +26,7 @@ export async function askCoach(question: string): Promise<{ answer: string; sour
     }
 
     const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 8000);
-
+    const timeout = setTimeout(() => controller.abort(), 15000);
     try {
         const res = await fetch(
             `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=${process.env.GEMINI_API_KEY}`,
