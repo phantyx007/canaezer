@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import NavBar from "@/components/nav-bar";
 import Coach from "@/components/coach";
+import LiveSync from "@/components/live-sync";
 
 export default async function AppLayout({
     children,
@@ -56,6 +57,7 @@ export default async function AppLayout({
                 isPremium={quotaLimit === -1}
             />
             <div className="mx-auto max-w-5xl px-4 pb-24 pt-6 lg:pb-10">{children}</div>
+            <LiveSync />
             <Coach />
         </div>
     );
