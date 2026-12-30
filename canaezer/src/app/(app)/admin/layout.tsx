@@ -37,6 +37,9 @@ export default async function AdminLayout({
                 <Link href="/admin/signalements" className={tab}>
                     Signalements {reports > 0 && <span className={badge}>{reports}</span>}
                 </Link>
+                <Link href="/admin/annonces" className="flex items-center gap-2 rounded-lg bg-emerald-700 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-800">
+                    📢 Annonces
+                </Link>
             </div>
             <div className="mt-6">{children}</div>
         </div>
