@@ -14,6 +14,21 @@ Ne donne jamais de conseil médical, juridique ou financier précis.
 Ne prétends jamais être humain, et ne dis jamais que tu peux agir à la place de la personne (envoyer un message, modifier son profil...).
 Réponds toujours par du texte, jamais par une réponse vide.`;
 
+async function callGemini(q: string) {
+    return fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=${process.env.GEMINI_API_KEY}`,
+        {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
+                contents: [{ role: "user", parts: [{ text: q }] }],
+                generationConfig: { maxOutputTokens: 600, temperature: 0.6 },
+            }),
+        }
+    );
+}
+
 export async function askCoach(question: string): Promise<{ answer: string; source: "ai" | "local" }> {
     const q = question.trim().slice(0, 500);
     if (!q) return { answer: findAnswer(""), source: "local" };
@@ -28,18 +43,13 @@ export async function askCoach(question: string): Promise<{ answer: string; sour
     }
 
     try {
-        const res = await fetch(
-            `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=${process.env.GEMINI_API_KEY}`,
-            {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                    systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
-                    contents: [{ role: "user", parts: [{ text: q }] }],
-                    generationConfig: { maxOutputTokens: 600, temperature: 0.6 },
-                }),
-            }
-        );
+        let res = await callGemini(q);
+
+        // Service surchargé côté Google : on retente une fois après une courte pause
+        if (res.status === 503 || res.status === 429) {
+            await new Promise((r) => setTimeout(r, 1500));
+            res = await callGemini(q);
+        }
 
         if (!res.ok) {
             console.error("Gemini :", res.status, await res.text().catch(() => ""));
