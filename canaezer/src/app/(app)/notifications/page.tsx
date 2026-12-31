@@ -54,7 +54,7 @@ export default async function NotificationsPage() {
                                         <strong>{n.actor_name}</strong> {isAnnouncement ? "a publié une annonce" : info.text}
                                         <span className="block text-xs text-gray-500">
                                             {new Date(n.created_at).toLocaleString("fr-FR", {
-                                                day: "numeric", month: "long",
+                                                day: "numeric", month: "long", year: "numeric",
                                                 hour: "2-digit", minute: "2-digit",
                                             })}
                                         </span>
